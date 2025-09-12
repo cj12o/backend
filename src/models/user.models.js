@@ -1,11 +1,10 @@
 import mongoose, { Schema } from "mongoose";
 import { types } from "pg";
-import bcrypt from bcrypt
-import { password } from "pg/lib/defaults";
+import bcrypt from "bcrypt"
 import jwt  from "jsonwebtoken";
 import crypto from "crypto"
 
-const userSchema=new Schema({
+const UserSchema=new Schema({
     avtar:{
         type:{
             url:String,//img url
@@ -67,9 +66,9 @@ const userSchema=new Schema({
 //whenever we pass on data this preHook will run ,like 
 // when we change Avaratar then password will get get 
 // once  again encrypted
-userSchema.pre("save",async function(next){                           ///SPECIAL NOTICE =>here we have to use normal fn as 
+UserSchema.pre("save",async function(next){                           ///SPECIAL NOTICE =>here we have to use normal fn as 
     if(!this.isModified("password")) return next()                    //in arrow function we cannot get context of password in arrow function 
-    this.password= await bycrpt.hash(this.password,10)                 //refer to example\ArrowVsRegular.js
+    this.password= await bcrypt.hash(this.password,10)                 //refer to example\ArrowVsRegular.js
     next()
 })
 
@@ -83,7 +82,7 @@ userSchema.pre("save",async function(next){                           ///SPECIAL
 
 //--------------------Check password given is correct or not (its part of Userschema)----------------------------------------------------------------------------------------------
 UserSchema.methods.isPasswordCorrect= async function(password){
-    return await bycrpt.compare(password,this.password)
+    return await bcrypt.compare(password,this.password)
 }
 
 
@@ -133,7 +132,9 @@ UserSchema.methods.generateTemporaryToken=function (){
 
     const tokenExpiry=Date.now()+(20*60*1000)//20 min
 
-    return {hashed_token,unhashedToken,tokenExpiry}
+    return {hashedToken,unhashedToken,tokenExpiry}
 }
 
-export const User=mongoose.model("User",UserSchema)
+const User=mongoose.model("User",UserSchema)
+
+export {User}

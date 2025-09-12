@@ -23,11 +23,10 @@ app.use(cors({
 //----------------------------------------Routing-----------------------------------------------------------------------------------------
 
 import healthcheckrouter from "./routes/healthcheck.route.js" //if export default we can use any name so in place of router i used healthcheckrouter
-
+import authrouter from "./routes/auth.route.js"
 
 app.use("/api/v1/healthcheck",healthcheckrouter) //adiitional router acc to prd
-
-
+app.use("/api/v1/auth",authrouter)
 
 app.get('/',(req,resp)=>{
     resp.send("welcome to basecamp")
